@@ -148,7 +148,7 @@ export function MessageDetail({
     setDeleting(true);
     try {
       await client.deleteMessage(summary.id);
-      toast("Message deleted");
+      toast("Message deleted", "success");
       onDeleted(summary.id);
       onClose();
     } catch (cause) {

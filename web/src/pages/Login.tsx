@@ -43,7 +43,7 @@ export function Login({ onDone, onHome }: { onDone: () => void; onHome: () => vo
     try {
       await admin.login(token.trim());
       setStatus("success");
-      toast("Signed in");
+      toast("Signed in", "success");
       setTimeout(onDone, 780);
     } catch (cause) {
       setStatus("idle");

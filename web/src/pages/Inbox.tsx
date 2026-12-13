@@ -223,7 +223,7 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
                     try {
                       await client.deleteMessage(message.id);
                       handleDeleted(message.id);
-                      toast("Message deleted");
+                      toast("Message deleted", "success");
                     } catch (cause) {
                       toast(cause instanceof Error ? cause.message : "Delete failed", "error");
                     }

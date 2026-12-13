@@ -324,14 +324,14 @@ function MailboxSheet({
   const saveLabel = () =>
     run("label", async () => {
       await admin.updateMailbox(mailbox.id, { label: label.trim() || null });
-      toast("Label saved");
+      toast("Label saved", "success");
     });
 
   const extend = (ttl: number | null) =>
     run("ttl", async () => {
       await admin.updateMailbox(mailbox.id, { ttl });
       const human = ttl === null ? null : ttl >= 86400 ? `${Math.round(ttl / 86400)}d` : `${Math.round(ttl / 3600)}h`;
-      toast(ttl === null ? "Expiry cleared" : `Extended by ${human}`);
+      toast(ttl === null ? "Expiry cleared" : `Extended by ${human}`, "success");
     });
 
   const rotate = () =>
@@ -339,7 +339,7 @@ function MailboxSheet({
       const rotated = await admin.rotateMailboxToken(mailbox.id);
       setLink(rotated.accessUrl);
       setConfirmRotate(false);
-      toast("New link issued");
+      toast("New link issued", "success");
     });
 
   const rotateKey = () =>
@@ -348,20 +348,20 @@ function MailboxSheet({
       setNewKey(rotated.apiKey);
       setRevealKey(true);
       setConfirmKey(false);
-      toast("New API key issued");
+      toast("New API key issued", "success");
     });
 
   const toggleStatus = () =>
     run("status", async () => {
       const next = mailbox.status === "active" ? "paused" : "active";
       await admin.updateMailbox(mailbox.id, { status: next });
-      toast(next === "paused" ? "Mailbox paused" : "Mailbox resumed");
+      toast(next === "paused" ? "Mailbox paused" : "Mailbox resumed", "success");
     });
 
   const remove = () =>
     run("delete", async () => {
       await admin.deleteMailbox(mailbox.id);
-      toast("Mailbox deleted");
+      toast("Mailbox deleted", "success");
       onClose();
     });
 
@@ -718,7 +718,7 @@ export function Dashboard({
     try {
       await admin.addDomain(domainDraft.trim().toLowerCase());
       setDomainDraft("");
-      toast("Domain added");
+      toast("Domain added", "success");
       await load();
     } catch (cause) {
       setDomainError(cause instanceof Error ? cause.message : "Could not add the domain");
@@ -744,7 +744,7 @@ export function Dashboard({
     try {
       await admin.removeDomain(domain);
       setConfirmDomain(null);
-      toast("Domain removed");
+      toast("Domain removed", "success");
       await load();
     } catch (cause) {
       toast(cause instanceof Error ? cause.message : "Delete failed", "error");
