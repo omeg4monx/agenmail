@@ -649,6 +649,13 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
 
           <div className="flex-1" />
           <ThemeToggle className="size-11" />
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="ml-1 inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-small font-semibold text-white transition active:scale-[0.98]"
+          >
+            Sign in
+          </button>
         </div>
       </header>
 
@@ -987,9 +994,6 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
             <a href="#errors" className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               Errors
             </a>
-            <button type="button" onClick={onSignIn} className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
-              Sign in
-            </button>
           </div>
         </div>
       </footer>
