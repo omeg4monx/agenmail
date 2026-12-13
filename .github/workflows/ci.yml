@@ -66,6 +66,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Seed local dev secrets
+        run: printf 'ADMIN_TOKEN=dev-admin-token\nTOKEN_PEPPER=test-pepper\n' > .dev.vars
       - name: Apply local D1 migrations
         run: pnpm db:migrate
       - name: Start wrangler dev
