@@ -6,7 +6,7 @@ const STORAGE_KEY = "agentmail.theme";
 type Theme = "dark" | "light";
 
 function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -30,7 +30,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
       className={className}
     >
-      {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {theme === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />}
     </IconButton>
   );
 }
