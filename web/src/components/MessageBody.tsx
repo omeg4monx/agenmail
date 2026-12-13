@@ -48,7 +48,7 @@ function sanitizeHtml(html: string, allowImages: boolean): string {
       const source = element.getAttribute("src") ?? "";
       if (/^(?:https?:)?\/\//i.test(source)) {
         const placeholder = doc.createElement("span");
-        placeholder.className = "inline-flex items-center rounded-lg border border-dashed border-hairline px-2 py-1 text-[12px] text-secondary";
+        placeholder.className = "inline-flex items-center rounded-lg border border-dashed border-hairline px-2 py-1 text-small text-secondary";
         const alt = element.getAttribute("alt");
         placeholder.textContent = alt ? `Image blocked · ${alt}` : "Remote image blocked";
         element.replaceWith(placeholder);

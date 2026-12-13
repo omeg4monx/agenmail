@@ -4,7 +4,6 @@ import {
   Braces,
   Clock,
   Globe,
-  Inbox as InboxIcon,
   KeyRound,
   Link2,
   Mail,
@@ -17,6 +16,39 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import routeDocs from "../data/routes.json";
 import { avatarGradient, initials } from "../lib/format";
 import { cx } from "../lib/cx";
+
+const USE_CASES = [
+  {
+    title: "Test sign-ups without a real inbox",
+    body: "Every QA run gets its own address on your domain. Read the verification mail as JSON, extract the OTP, throw the mailbox away.",
+  },
+  {
+    title: "Let an agent read its own mail",
+    body: "Your agent needs a confirmation link or a code. It long-polls one endpoint, gets the parsed envelope, and moves on.",
+  },
+  {
+    title: "Give a teammate a human inbox",
+    body: "A short link opens a normal inbox in any browser. No account, no app, revocable whenever you want.",
+  },
+];
+
+const HOW_IT_WORKS = [
+  {
+    step: "01",
+    title: "Point a domain at the Worker",
+    body: "Add the domain once, in the dashboard or with one admin call. Every mailbox you create lives under it.",
+  },
+  {
+    step: "02",
+    title: "Create a mailbox",
+    body: "One POST returns the address, an API key for automation and a share link for people.",
+  },
+  {
+    step: "03",
+    title: "Read mail as JSON",
+    body: "Parsed headers, text and HTML, attachments, SPF/DKIM/DMARC results, plus the OTP codes and links already extracted.",
+  },
+];
 
 const FEATURES = [
   {
@@ -256,7 +288,7 @@ const ENDPOINTS: EndpointDoc[] = [
       '    "primaryLink": "https://github.com/settings/sessions",',
       '    "actionText": "Review your sessions",',
       '    "unsubscribe": []',
-      '  },',
+      "  },",
       '  "authentication": { "spf": "pass", "dkim": "pass", "dmarc": "pass" },',
       '  "attachments": []',
       "}",
@@ -270,7 +302,7 @@ const ENDPOINTS: EndpointDoc[] = [
     auth: "API key or access token",
     response: [
       "HTTP/1.1 200 OK",
-      'content-type: message/rfc822',
+      "content-type: message/rfc822",
       'content-disposition: attachment; filename="Your_verification_code.eml"',
       "",
       "From: GitHub <noreply@github.com>",
@@ -525,8 +557,8 @@ function InboxPreview() {
       />
       <div className="relative rounded-ios border border-hairline bg-surface p-4 card-shadow">
         <div className="flex items-center justify-between gap-2">
-          <code className="truncate font-mono text-[10.5px] text-tertiary">budi.santoso@mail.example.com</code>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-success">
+          <code className="truncate font-mono text-tiny text-tertiary">budi.santoso@mail.example.com</code>
+          <span className="inline-flex items-center gap-1 text-meta font-semibold text-success">
             <span className="size-1.5 rounded-full bg-success" /> Live
           </span>
         </div>
@@ -534,37 +566,37 @@ function InboxPreview() {
         <div className="mt-3.5 flex items-start gap-2.5">
           <span
             aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-meta font-semibold text-white"
             style={{ background: avatarGradient("noreply@github.com") }}
           >
             {initials("GitHub", "noreply@github.com")}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-[12.5px] font-semibold">GitHub</span>
-              <span className="shrink-0 text-[10.5px] text-tertiary">now</span>
+              <span className="truncate text-small font-semibold">GitHub</span>
+              <span className="shrink-0 text-tiny text-tertiary">now</span>
             </div>
-            <div className="truncate text-[12px] text-secondary">Your verification code</div>
+            <div className="truncate text-small text-secondary">Your verification code</div>
           </div>
           <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
         </div>
 
         <div className="mt-3 rounded-xl border border-accent/20 bg-accent-soft p-3">
-          <div className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-accent">Extracted OTP</div>
+          <div className="text-micro font-semibold text-accent">Extracted OTP</div>
           <div className="mt-1 flex items-baseline justify-between gap-2">
-            <span className="font-mono text-[22px] font-semibold tracking-[0.18em]">483920</span>
-            <span className="rounded-full bg-surface px-2 py-0.5 text-[9.5px] font-medium text-secondary">copy</span>
+            <span className="font-mono text-display font-semibold tracking-[0.18em]">483920</span>
+            <span className="rounded-full bg-surface px-2 py-0.5 text-micro font-medium text-secondary">copy</span>
           </div>
         </div>
 
-        <div className="mt-2.5 overflow-hidden rounded-lg bg-[#0b0b0f] px-2.5 py-2 font-mono text-[9.5px] leading-relaxed break-all whitespace-pre-wrap text-[#e5e5ea]">
+        <div className="mt-2.5 overflow-hidden rounded-lg bg-[#0b0b0f] px-2.5 py-2 font-mono text-micro leading-relaxed break-all whitespace-pre-wrap text-[#e5e5ea]">
           <span className="text-white/40">$ </span>curl -s /mailboxes/me/messages
           <br />
           <span className="text-white/40">&gt; </span>
           {`{"otp":["483920"]}`}
         </div>
 
-        <div className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-tertiary">
+        <div className="mt-2.5 flex items-center gap-1.5 text-tiny text-tertiary">
           <Link2 className="size-3" /> mail.example.com/m/x7Kp2Qa
         </div>
       </div>
@@ -575,9 +607,9 @@ function InboxPreview() {
 function SectionHeading({ id, eyebrow, title, body }: { id: string; eyebrow: string; title: string; body: string }) {
   return (
     <div id={id} className="scroll-mt-20">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</div>
-      <h2 className="mt-1.5 text-[24px] font-semibold tracking-tight sm:text-[28px]">{title}</h2>
-      <p className="mt-1.5 max-w-[62ch] text-[14px] leading-relaxed text-secondary">{body}</p>
+      <div className="text-meta font-semibold text-accent">{eyebrow}</div>
+      <h2 className="mt-1.5 text-display font-semibold tracking-tight sm:text-head">{title}</h2>
+      <p className="mt-1.5 max-w-[62ch] text-body leading-relaxed text-secondary">{body}</p>
     </div>
   );
 }
@@ -591,32 +623,32 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
       <header className="glass sticky top-0 z-30 border-b border-hairline">
         <div className="mx-auto flex max-w-[1080px] items-center gap-2 px-5 py-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-white shadow-[0_6px_16px_-8px_var(--accent)]">
+            <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-white">
               <Mail className="size-4" strokeWidth={2.2} />
             </span>
             <div className="leading-tight">
-              <div className="text-[14px] font-semibold tracking-tight">AgentMail</div>
-              <div className="text-[10.5px] text-tertiary">inbox infrastructure</div>
+              <div className="text-body font-semibold tracking-tight">AgentMail</div>
+              <div className="text-tiny text-tertiary">inbox infrastructure</div>
             </div>
           </div>
 
-          <nav className="ml-6 hidden items-center gap-5 text-[12.5px] font-medium text-secondary md:flex">
-            <a href="#quickstart" className="transition hover:text-label">
+          <nav className="ml-6 hidden items-center gap-5 text-small font-medium text-secondary md:flex">
+            <a href="#how" className="inline-flex min-h-11 items-center transition hover:text-label">
+              How it works
+            </a>
+            <a href="#quickstart" className="inline-flex min-h-11 items-center transition hover:text-label">
               Quickstart
             </a>
-            <a href="#api" className="transition hover:text-label">
+            <a href="#api" className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               API
             </a>
-            <a href="#envelope" className="transition hover:text-label">
-              Envelope
-            </a>
-            <a href="#errors" className="transition hover:text-label">
+            <a href="#errors" className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               Errors
             </a>
           </nav>
 
           <div className="flex-1" />
-          <ThemeToggle />
+          <ThemeToggle className="size-11" />
         </div>
       </header>
 
@@ -629,29 +661,29 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           />
           <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
             <div>
-              <h1 className="max-w-[18ch] text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[56px]">
+              <h1 className="max-w-[18ch] text-hero font-semibold leading-[1.04] tracking-[-0.035em] sm:text-hero-lg">
                 Inboxes for your agents.
               </h1>
-              <p className="mt-4 max-w-[50ch] text-[15px] leading-relaxed text-secondary sm:text-[16px]">
+              <p className="mt-4 max-w-[50ch] text-body leading-relaxed text-secondary sm:text-lead">
                 Mailboxes on your own domains. Provision over HTTP, read them as JSON.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2">
                 <a
                   href="#quickstart"
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_10px_24px_-14px_var(--accent)] transition active:scale-[0.98]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-body font-semibold text-white transition active:scale-[0.98]"
                 >
-                  Quickstart <ArrowRight className="size-4" />
+                  Create your first inbox <ArrowRight className="size-4" />
                 </a>
                 <a
                   href="#api"
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2.5 text-[14px] font-medium text-secondary transition hover:text-label"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2.5 text-body font-medium text-secondary transition hover:text-label"
                 >
                   <Terminal className="size-4" /> API reference
                 </a>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] font-medium text-tertiary">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-meta font-medium text-tertiary">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="size-3.5 text-success" /> Receive-only
                 </span>
@@ -671,6 +703,41 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </section>
 
+        <section className="mt-16">
+          <SectionHeading
+            id="use-cases"
+            eyebrow="What it's for"
+            title="Three ways people use it"
+            body="Pick the one that sounds like you; the API is the same for all of them."
+          />
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {USE_CASES.map((item) => (
+              <div key={item.title} className="rounded-ios border border-hairline bg-surface p-4 card-shadow">
+                <div className="text-body font-semibold">{item.title}</div>
+                <p className="mt-1.5 text-small leading-relaxed text-secondary">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <SectionHeading
+            id="how"
+            eyebrow="How it works"
+            title="From domain to inbox in three steps"
+            body="No mail server to run. The Worker receives mail for your domain and stores it."
+          />
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {HOW_IT_WORKS.map((item) => (
+              <div key={item.step} className="flex flex-col rounded-ios border border-hairline bg-surface p-4 card-shadow">
+                <span className="font-mono text-meta text-tertiary">{item.step}</span>
+                <h3 className="mt-2 text-body font-semibold">{item.title}</h3>
+                <p className="mt-1 text-small leading-relaxed text-secondary">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="mt-12">
           <SectionHeading
             id="quickstart"
@@ -683,7 +750,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
             {QUICKSTART.map((step) => (
               <div key={step.step} className="flex min-w-0 flex-col rounded-ios border border-hairline bg-surface p-4 card-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-tertiary">{step.step}</span>
+                  <span className="font-mono text-meta text-tertiary">{step.step}</span>
                   <span className="flex size-7 items-center justify-center rounded-lg bg-accent-soft text-accent">
                     {step.step === "01" ? (
                       <KeyRound className="size-3.5" />
@@ -694,8 +761,8 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
                     )}
                   </span>
                 </div>
-                <h3 className="mt-2 text-[15px] font-semibold">{step.title}</h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-secondary">{step.body}</p>
+                <h3 className="mt-2 text-body font-semibold">{step.title}</h3>
+                <p className="mt-1 text-small leading-relaxed text-secondary">{step.body}</p>
                 <div className="mt-3 space-y-2">
                   <CodeBlock code={step.request} label={step.step === "03" ? "link" : "request"} />
                   <CodeBlock code={step.response} label={step.step === "03" ? "what the human sees" : "response"} />
@@ -711,8 +778,8 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
                 <feature.icon className="size-4" />
               </span>
-              <div className="mt-2.5 text-[14px] font-semibold">{feature.title}</div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-secondary">{feature.body}</p>
+              <div className="mt-2.5 text-body font-semibold">{feature.title}</div>
+              <p className="mt-1 text-small leading-relaxed text-secondary">{feature.body}</p>
             </div>
           ))}
         </section>
@@ -728,9 +795,9 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           <div className="mt-5 overflow-hidden rounded-ios border border-hairline bg-surface card-shadow">
             {AUTH_ROWS.map((row) => (
               <div key={row.header} className="flex flex-col gap-1 border-b border-hairline px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-4">
-                <code className="shrink-0 font-mono text-[11.5px] sm:w-[280px]">{row.header}</code>
-                <span className="flex-1 text-[12.5px] text-secondary">{row.scope}</span>
-                <span className="shrink-0 rounded-full bg-hairline/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary sm:self-start">
+                <code className="shrink-0 font-mono text-meta sm:w-[280px]">{row.header}</code>
+                <span className="flex-1 text-small text-secondary">{row.scope}</span>
+                <span className="shrink-0 rounded-full bg-hairline/60 px-2 py-0.5 text-tiny font-semibold text-secondary sm:self-start">
                   {row.audience}
                 </span>
               </div>
@@ -739,12 +806,12 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
 
           <div className="mt-4 overflow-hidden rounded-ios border border-hairline bg-surface card-shadow">
             <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-secondary">All endpoints</span>
-              <span className="text-[10.5px] text-tertiary">{routeDocs.length} routes</span>
+              <span className="text-small font-semibold text-secondary">All endpoints</span>
+              <span className="text-tiny text-tertiary">{routeDocs.length} routes</span>
             </div>
             {[...new Set(routeDocs.map((entry) => entry.group))].map((group) => (
               <div key={group}>
-                <div className="border-b border-hairline bg-canvas px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-tertiary">
+                <div className="border-b border-hairline bg-canvas px-4 py-1.5 text-meta font-semibold text-tertiary">
                   {group}
                 </div>
                 {routeDocs
@@ -756,10 +823,10 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
                     >
                       <MethodPill method={entry.method} />
                       <div className="min-w-0 flex-1">
-                        <code className="block break-all font-mono text-[11.5px]">{entry.path}</code>
-                        <span className="text-[10.5px] text-tertiary">{entry.note}</span>
+                        <code className="block break-all font-mono text-meta">{entry.path}</code>
+                        <span className="text-tiny text-tertiary">{entry.note}</span>
                       </div>
-                      <span className="hidden shrink-0 rounded-full bg-hairline/50 px-2 py-0.5 text-[9.5px] font-medium text-secondary sm:inline">
+                      <span className="hidden shrink-0 rounded-full bg-hairline/50 px-2 py-0.5 text-micro font-medium text-secondary sm:inline">
                         {entry.auth}
                       </span>
                     </div>
@@ -768,14 +835,14 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
             ))}
           </div>
 
-          <p className="mt-2 px-1 text-[12px] text-secondary">
-            <span className="font-mono text-[11px]">:id</span> also accepts{" "}
-            <span className="font-mono text-[11px]">me</span> for the mailbox behind the credential.
+          <p className="mt-2 px-1 text-small text-secondary">
+            <span className="font-mono text-meta">:id</span> also accepts{" "}
+            <span className="font-mono text-meta">me</span> for the mailbox behind the credential.
           </p>
 
           {groups.map((group) => (
             <div key={group} className="mt-8">
-              <h3 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-secondary">
+              <h3 className="flex items-center gap-2 text-base font-semibold text-secondary">
                 {group}
                 <span className="h-px flex-1 bg-hairline" />
               </h3>
@@ -785,18 +852,18 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
                   <article key={endpoint.path + endpoint.method} className="min-w-0 rounded-ios border border-hairline bg-surface card-shadow">
                     <div className="flex flex-wrap items-center gap-2 px-4 pt-3.5">
                       <MethodPill method={endpoint.method} />
-                      <code className="min-w-0 break-all font-mono text-[12.5px] font-medium">{endpoint.path}</code>
-                      <span className="ml-auto rounded-full bg-hairline/50 px-2 py-0.5 text-[10px] font-medium text-secondary">
+                      <code className="min-w-0 break-all font-mono text-small font-medium">{endpoint.path}</code>
+                      <span className="ml-auto rounded-full bg-hairline/50 px-2 py-0.5 text-micro font-medium text-secondary">
                         {endpoint.auth}
                       </span>
                     </div>
-                    <p className="px-4 pt-1.5 text-[12.5px] leading-relaxed text-secondary">{endpoint.summary}</p>
+                    <p className="px-4 pt-1.5 text-small leading-relaxed text-secondary">{endpoint.summary}</p>
                     {endpoint.params ? (
                       <div className="flex flex-wrap gap-1.5 px-4 pt-2">
                         {endpoint.params.map((param) => (
                           <span
                             key={param}
-                            className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10.5px] text-secondary"
+                            className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-tiny text-secondary"
                           >
                             {param}
                           </span>
@@ -834,33 +901,33 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-hairline bg-surface p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-secondary">OTP</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-secondary">
-                Keyword proximity, hyphenated codes, subject hints, and the <span className="font-mono text-[11px]">OTP-Token</span> header.
+              <div className="text-small font-semibold text-secondary">OTP</div>
+              <p className="mt-1 text-small leading-relaxed text-secondary">
+                Keyword proximity, hyphenated codes, subject hints, and the <span className="font-mono text-meta">OTP-Token</span> header.
               </p>
             </div>
             <div className="rounded-xl border border-hairline bg-surface p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-secondary">Intent</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-secondary">
+              <div className="text-small font-semibold text-secondary">Intent</div>
+              <p className="mt-1 text-small leading-relaxed text-secondary">
                 verification, password reset, receipt, newsletter, notification, or other.
               </p>
             </div>
             <div className="rounded-xl border border-hairline bg-surface p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-secondary">Action</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-secondary">
-                <span className="font-mono text-[11px]">primaryLink</span> and its button text, with opt-out links kept apart.
+              <div className="text-small font-semibold text-secondary">Action</div>
+              <p className="mt-1 text-small leading-relaxed text-secondary">
+                <span className="font-mono text-meta">primaryLink</span> and its button text, with opt-out links kept apart.
               </p>
             </div>
             <div className="rounded-xl border border-hairline bg-surface p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-secondary">Attachments</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-secondary">
+              <div className="text-small font-semibold text-secondary">Attachments</div>
+              <p className="mt-1 text-small leading-relaxed text-secondary">
                 Streamed from R2; the URL is stable until the message is deleted.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="mt-14 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <section className="mt-14 grid gap-5 lg:grid-cols-[1.15fr_0.85fr] [&>*]:min-w-0">
           <div>
             <SectionHeading
               id="errors"
@@ -868,12 +935,12 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
               title="Errors"
               body="Status, stable code, message, request id."
             />
-            <div className="mt-4 overflow-hidden rounded-ios border border-hairline bg-surface card-shadow">
+            <div className="mt-4 min-w-0 overflow-hidden rounded-ios border border-hairline bg-surface card-shadow">
               {ERRORS.map((error) => (
-                <div key={error.code} className="flex items-start gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
-                  <span className="w-8 shrink-0 font-mono text-[11.5px] font-semibold text-secondary">{error.status}</span>
-                  <code className="w-[170px] shrink-0 truncate font-mono text-[11.5px]">{error.code}</code>
-                  <span className="min-w-0 flex-1 text-[12px] text-secondary">{error.meaning}</span>
+                <div key={error.code} className="flex min-w-0 items-start gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
+                  <span className="w-8 shrink-0 font-mono text-meta font-semibold text-secondary">{error.status}</span>
+                  <code className="w-[110px] shrink-0 truncate font-mono text-meta sm:w-[170px]">{error.code}</code>
+                  <span className="min-w-0 flex-1 text-small text-secondary">{error.meaning}</span>
                 </div>
               ))}
             </div>
@@ -890,10 +957,10 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
               {LIMITS.map((limit) => (
                 <div key={limit.label} className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-3.5 py-2.5">
                   <div>
-                    <div className="text-[12.5px] font-medium">{limit.label}</div>
-                    <div className="text-[11px] text-tertiary">{limit.hint}</div>
+                    <div className="text-small font-medium">{limit.label}</div>
+                    <div className="text-meta text-tertiary">{limit.hint}</div>
                   </div>
-                  <span className="font-mono text-[12.5px] font-semibold text-accent">{limit.value}</span>
+                  <span className="font-mono text-small font-semibold text-accent">{limit.value}</span>
                 </div>
               ))}
             </div>
@@ -902,7 +969,7 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
               href={`${origin}/api/v1/health`}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-accent"
             >
               Live health check <ArrowUpRight className="size-3.5" />
             </a>
@@ -911,16 +978,16 @@ export function Landing({ onSignIn }: { onSignIn: () => void }) {
       </main>
 
       <footer className="mx-auto mt-14 max-w-[1080px] px-5">
-        <div className="flex flex-col gap-2 border-t border-hairline pt-5 text-[11.5px] text-tertiary sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-hairline pt-5 text-meta text-tertiary sm:flex-row sm:items-center sm:justify-between">
           <span>AgentMail · receive-only, no outbound mail</span>
-          <div className="flex items-center gap-4">
-            <a href="#api" className="transition hover:text-label">
+          <div className="-my-2 flex items-center gap-4">
+            <a href="#api" className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               API
             </a>
-            <a href="#errors" className="transition hover:text-label">
+            <a href="#errors" className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               Errors
             </a>
-            <button type="button" onClick={onSignIn} className="transition hover:text-label">
+            <button type="button" onClick={onSignIn} className="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-label">
               Sign in
             </button>
           </div>

@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className="animate-toast glass card-shadow flex items-center gap-2 rounded-full border border-hairline px-4 py-2.5 text-[13px] font-medium"
+            className="animate-toast glass card-shadow flex items-center gap-2 rounded-full border border-hairline px-4 py-2.5 text-base font-medium"
           >
             {item.tone === "error" ? (
               <AlertCircle className="size-4 text-danger" />

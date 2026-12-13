@@ -87,10 +87,10 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
           <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-danger/10 text-danger">
             <TriangleAlert className="size-6" />
           </span>
-          <h1 className="mt-4 text-[19px] font-semibold tracking-tight">
+          <h1 className="mt-4 text-title font-semibold tracking-tight">
             {expired ? "This mailbox expired" : invalid ? "Link not valid" : "Something went wrong"}
           </h1>
-          <p className="mt-2 text-[13px] leading-relaxed text-secondary">
+          <p className="mt-2 text-base leading-relaxed text-secondary">
             {expired
               ? "Its messages were purged. Create a new inbox to keep going."
               : invalid
@@ -106,7 +106,7 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
                   setLoading(true);
                   void load(true);
                 }}
-                className="rounded-xl bg-accent px-4 py-2.5 text-[14px] font-semibold text-white"
+                className="rounded-xl bg-accent px-4 py-2.5 text-body font-semibold text-white"
               >
                 Try again
               </button>
@@ -115,7 +115,7 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
               type="button"
               onClick={onHome}
               className={cx(
-                "rounded-xl px-4 py-2.5 text-[14px] font-semibold",
+                "rounded-xl px-4 py-2.5 text-body font-semibold",
                 expired || invalid ? "bg-accent text-white" : "border border-hairline text-secondary",
               )}
             >
@@ -141,17 +141,17 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
             aria-label="Back to home"
           >
             <ChevronLeft className="size-6" strokeWidth={2.4} />
-            <span className="text-[15px] font-medium">Home</span>
+            <span className="text-body font-medium">Home</span>
           </button>
 
           <div className="min-w-0 flex-1 text-center">
             <div className="flex items-center justify-center gap-0.5">
-              <span className="truncate font-mono text-[13.5px] font-semibold tracking-tight">
+              <span className="truncate font-mono text-base font-semibold tracking-tight">
                 {address || "Inbox"}
               </span>
               {address ? <CopyButton value={address} label="Address copied" iconClassName="size-3.5" /> : null}
             </div>
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-tertiary">
+            <div className="flex items-center justify-center gap-1.5 text-meta text-tertiary">
               <span
                 className={cx("size-1.5 rounded-full", online ? "bg-success" : "bg-warning")}
                 aria-hidden
@@ -191,25 +191,24 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
             <SkeletonList rows={4} />
           ) : visible.length === 0 ? (
             <div className="flex flex-col items-center rounded-ios border border-hairline bg-surface px-6 py-14 text-center card-shadow">
-              <div className="relative flex size-16 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <div className="flex size-16 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                 {filter === "unread" && messages.length > 0 ? (
                   <MailOpen className="size-7" />
                 ) : (
                   <InboxIcon className="size-7" />
                 )}
-                <span className="absolute inset-0 -z-10 rounded-2xl bg-accent-soft blur-xl" />
               </div>
-              <h2 className="mt-4 text-[16px] font-semibold tracking-tight">
+              <h2 className="mt-4 text-lead font-semibold tracking-tight">
                 {filter === "unread" && messages.length > 0 ? "No unread mail" : "Waiting for mail"}
               </h2>
-              <p className="mt-1 max-w-[36ch] text-[13px] leading-relaxed text-secondary">
+              <p className="mt-1 max-w-[36ch] text-base leading-relaxed text-secondary">
                 {filter === "unread" && messages.length > 0
                   ? "Everything in this inbox has been opened."
-                  : "Messages appear here within a few seconds. Use the address below anywhere you need a throwaway inbox."}
+                  : "Give this address to any service that sends a confirmation mail. Messages show up here within a few seconds, no refresh needed."}
               </p>
               {address ? (
                 <div className="mt-4 flex items-center gap-1 rounded-full border border-hairline bg-canvas px-3 py-1.5">
-                  <code className="font-mono text-[12px]">{address}</code>
+                  <code className="font-mono text-small">{address}</code>
                   <CopyButton value={address} label="Address copied" iconClassName="size-3.5" />
                 </div>
               ) : null}
@@ -236,26 +235,26 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2">
-                        <span className={cx("truncate text-[14.5px]", message.seen ? "text-label" : "font-semibold")}>
+                        <span className={cx("truncate text-body", message.seen ? "text-label" : "font-semibold")}>
                           {message.from.name ?? message.from.address}
                         </span>
-                        <span className="ml-auto shrink-0 text-[11.5px] text-tertiary">
+                        <span className="ml-auto shrink-0 text-meta text-tertiary">
                           {relativeTime(message.receivedAt)}
                         </span>
                       </div>
                       <div
                         className={cx(
-                          "mt-0.5 truncate text-[13.5px]",
+                          "mt-0.5 truncate text-base",
                           message.seen ? "text-secondary" : "font-medium text-label",
                         )}
                       >
                         {message.subject || "(no subject)"}
                       </div>
-                      <div className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-tertiary">
+                      <div className="mt-0.5 line-clamp-2 text-small leading-snug text-tertiary">
                         {message.snippet || "No preview"}
                       </div>
                       {message.hasAttachments ? (
-                        <div className="mt-1 flex items-center gap-1 text-[11px] text-secondary">
+                        <div className="mt-1 flex items-center gap-1 text-meta text-secondary">
                           <Paperclip className="size-3" /> {message.attachmentCount} attachment
                           {message.attachmentCount === 1 ? "" : "s"}
                         </div>
@@ -270,7 +269,7 @@ export function Inbox({ token, onHome }: { token: string; onHome: () => void }) 
             </div>
           )}
 
-          <p className="mt-4 text-center text-[11px] text-tertiary">
+          <p className="mt-4 text-center text-meta text-tertiary">
             Swipe a message left to delete · refreshes every 4 seconds
           </p>
         </div>

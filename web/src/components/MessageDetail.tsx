@@ -36,7 +36,7 @@ function AuthChip({ label, value }: { label: string; value: string | null }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-meta font-medium",
         ok ? "bg-success/10 text-success" : "bg-hairline/60 text-secondary",
       )}
     >
@@ -75,8 +75,8 @@ function AttachmentChip({
         <FileText className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium">{attachment.filename ?? "attachment"}</span>
-        <span className="block text-[11px] text-secondary">
+        <span className="block truncate text-base font-medium">{attachment.filename ?? "attachment"}</span>
+        <span className="block text-meta text-secondary">
           {attachment.mime ?? "file"} · {formatBytes(attachment.size)}
         </span>
       </span>
@@ -194,7 +194,7 @@ export function MessageDetail({
               className="flex items-center rounded-full py-2 pl-0.5 pr-2 text-accent transition active:opacity-60"
             >
               <ChevronLeft className="size-6" strokeWidth={2.4} />
-              <span className="text-[15px] font-medium">Inbox</span>
+              <span className="text-body font-medium">Inbox</span>
             </button>
             <div className="flex-1" />
             <IconButton
@@ -221,28 +221,28 @@ export function MessageDetail({
               <Avatar name={sender.name} address={sender.address} size={44} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="truncate text-[15px] font-semibold">{sender.name ?? sender.address}</span>
-                  <span className="ml-auto shrink-0 text-[12px] text-tertiary">{fullDate(receivedAt)}</span>
+                  <span className="truncate text-body font-semibold">{sender.name ?? sender.address}</span>
+                  <span className="ml-auto shrink-0 text-small text-tertiary">{fullDate(receivedAt)}</span>
                 </div>
-                <div className="truncate text-[13px] text-secondary">{sender.address}</div>
+                <div className="truncate text-base text-secondary">{sender.address}</div>
                 {detail && detail.to.length > 0 ? (
-                  <div className="mt-0.5 truncate text-[12px] text-tertiary">to {detail.to.map((entry) => entry.address).join(", ")}</div>
+                  <div className="mt-0.5 truncate text-small text-tertiary">to {detail.to.map((entry) => entry.address).join(", ")}</div>
                 ) : null}
               </div>
             </div>
 
             <div>
-              <h1 className="text-[22px] font-semibold leading-snug tracking-tight">{subject || "(no subject)"}</h1>
+              <h1 className="text-display font-semibold leading-snug tracking-tight">{subject || "(no subject)"}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {detail?.extracted.intent && detail.extracted.intent !== "other" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-meta font-medium text-accent">
                     <Sparkles className="size-3" /> {INTENT_LABELS[detail.extracted.intent]}
                   </span>
                 ) : null}
                 <AuthChip label="SPF" value={detail?.authentication.spf ?? null} />
                 <AuthChip label="DKIM" value={detail?.authentication.dkim ?? null} />
                 <AuthChip label="DMARC" value={detail?.authentication.dmarc ?? null} />
-                <span className="inline-flex items-center gap-1 rounded-full bg-hairline/60 px-2 py-0.5 text-[11px] text-secondary">
+                <span className="inline-flex items-center gap-1 rounded-full bg-hairline/60 px-2 py-0.5 text-meta text-secondary">
                   <ShieldCheck className="size-3" /> {formatBytes(detail?.size ?? summary.size)}
                 </span>
               </div>
@@ -250,11 +250,11 @@ export function MessageDetail({
 
             {detail && detail.extracted.otp.length > 0 ? (
               <div className="rounded-ios border border-accent/25 bg-accent-soft p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Verification code</div>
+                <div className="text-meta font-semibold text-accent">Verification code</div>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   {detail.extracted.otp.map((code) => (
                     <div key={code} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 card-shadow">
-                      <span className="font-mono text-[22px] font-semibold tracking-[0.12em]">{code}</span>
+                      <span className="font-mono text-display font-semibold tracking-[0.12em]">{code}</span>
                       <CopyButton value={code} label="Code copied" />
                     </div>
                   ))}
@@ -279,11 +279,11 @@ export function MessageDetail({
               <div className={cx("px-4 py-4", view === "html" && detail?.html ? "email-surface" : "")}>
                 {error ? (
                   <div className="py-6 text-center">
-                    <p className="text-[14px] text-secondary">{error.message}</p>
+                    <p className="text-body text-secondary">{error.message}</p>
                     <button
                       type="button"
                       onClick={onClose}
-                      className="mt-3 rounded-full bg-accent px-4 py-2 text-[13px] font-medium text-white"
+                      className="mt-3 rounded-full bg-accent px-4 py-2 text-base font-medium text-white"
                     >
                       Back to inbox
                     </button>
@@ -298,7 +298,7 @@ export function MessageDetail({
                 ) : view === "html" && detail.html ? (
                   <MessageBody html={detail.html} allowImages={allowImages} />
                 ) : (
-                  <pre className="whitespace-pre-wrap break-words font-sans text-[15px] leading-relaxed text-label">
+                  <pre className="whitespace-pre-wrap break-words font-sans text-body leading-relaxed text-label">
                     {detail.text ?? "(no text content)"}
                   </pre>
                 )}
@@ -308,7 +308,7 @@ export function MessageDetail({
                 <button
                   type="button"
                   onClick={() => setAllowImages(true)}
-                  className="flex w-full items-center justify-center gap-2 border-t border-hairline px-4 py-3 text-[13px] font-medium text-accent transition hover:bg-accent-soft"
+                  className="flex w-full items-center justify-center gap-2 border-t border-hairline px-4 py-3 text-base font-medium text-accent transition hover:bg-accent-soft"
                 >
                   <ImageOff className="size-4" /> Remote images blocked · Load images
                 </button>
@@ -317,7 +317,7 @@ export function MessageDetail({
 
             {detail && detail.attachments.length > 0 ? (
               <section className="space-y-2">
-                <h2 className="flex items-center gap-1.5 px-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-secondary">
+                <h2 className="flex items-center gap-1.5 px-1 text-small font-semibold text-secondary">
                   <Paperclip className="size-3.5" /> {detail.attachments.length} attachment
                   {detail.attachments.length === 1 ? "" : "s"}
                 </h2>
@@ -331,7 +331,7 @@ export function MessageDetail({
 
             {detail && detail.extracted.links.length > 0 ? (
               <section className="space-y-2">
-                <h2 className="px-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-secondary">Links</h2>
+                <h2 className="px-1 text-small font-semibold text-secondary">Links</h2>
                 <div className="divide-y divide-hairline overflow-hidden rounded-ios border border-hairline bg-surface card-shadow">
                   {orderedLinks.map((link) => (
                     <a
@@ -342,8 +342,8 @@ export function MessageDetail({
                       className="flex items-center gap-2 px-4 py-3 transition hover:bg-accent-soft/40"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-medium text-accent">{link.title}</span>
-                        <span className="block truncate text-[12px] text-tertiary">
+                        <span className="block truncate text-base font-medium text-accent">{link.title}</span>
+                        <span className="block truncate text-small text-tertiary">
                           {link.primary && detail?.extracted.actionText
                             ? hostOf(link.url)
                             : truncateMiddle(link.url, 56)}

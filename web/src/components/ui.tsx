@@ -40,13 +40,13 @@ export function CopyButton({
         setTimeout(() => setCopied(false), 1600);
       }}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full text-secondary transition-colors hover:text-accent active:scale-95",
+        "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-secondary transition-colors hover:text-accent active:scale-95",
         text ? "px-3 py-1.5" : "p-1.5",
         className,
       )}
     >
       {copied ? <Check className={cx(iconClassName, "text-success")} /> : <Copy className={iconClassName} />}
-      {text ? <span className="text-[12.5px] font-medium">{copied ? "Copied" : text}</span> : null}
+      {text ? <span className="text-small font-medium">{copied ? "Copied" : text}</span> : null}
     </button>
   );
 }
@@ -62,7 +62,7 @@ export function IconButton({ variant = "plain", loading, className, children, ..
       type="button"
       {...props}
       className={cx(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40",
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40 pointer-coarse:size-11",
         variant === "tinted" ? "bg-accent-soft text-accent" : "text-secondary hover:text-label",
         className,
       )}
@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(option.value)}
             className={cx(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-all",
+              "flex flex-1 items-center justify-center gap-1.5 rounded-[9px] px-3 py-1.5 text-base font-medium transition-[background-color,color,box-shadow]",
               active ? "card-shadow bg-segment-active text-label" : "text-secondary",
             )}
           >
@@ -118,7 +118,7 @@ export function Segmented<T extends string>({
             {typeof option.count === "number" && option.count > 0 ? (
               <span
                 className={cx(
-                  "rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
+                  "rounded-full px-1.5 py-px text-meta font-semibold tabular-nums",
                   active ? "bg-accent-soft text-accent" : "text-tertiary",
                 )}
               >
