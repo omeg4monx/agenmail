@@ -12,6 +12,16 @@ Inbox infrastructure for agents, on your own domains. One Cloudflare Worker rece
 through Email Routing, stores it in D1 + R2, and exposes it as structured JSON. A private
 dashboard provisions mailboxes, and every mailbox has a short link for humans.
 
+Receive-only by design: there is no SMTP server, no outbound mail and nothing to
+run besides the Worker. Inbound mail is parsed into text, HTML, headers,
+SPF/DKIM/DMARC results, OTP codes, action links and an intent guess, so an agent
+can create a mailbox, wait for a message and act on it without scraping HTML.
+Mailboxes are provisioned by the operator (admin token or dashboard session)
+unless public creation is explicitly enabled, and each one carries two
+credentials: a long API key for automation and a 7-character share slug for
+people. The same Worker serves every zone in the account, and the React
+dashboard plus the `/m/<slug>` inbox cover the human side.
+
 - Receive-only. No SMTP server to run.
 - Multi-domain. One Worker serves every zone in the account.
 - Operator provisioning. Public creation is disabled by default.
@@ -50,8 +60,8 @@ flowchart LR
 ## Requirements
 
 - Cloudflare account with the zones you want to receive mail on
-- Node.js >= 20.3 (wrangler is pinned to 4.80 for Node 20)
-- pnpm
+- Node.js >= 20.3 (`.nvmrc` pins 20; wrangler is pinned to 4.80) and pnpm 10
+- No database or queue to provision: D1 and R2 are created with wrangler
 
 ## Install locally
 
@@ -60,6 +70,7 @@ pnpm install
 
 cp .dev.vars.example .dev.vars
 # edit .dev.vars: TOKEN_PEPPER and ADMIN_TOKEN, any long random strings
+# (openssl rand -hex 32 for real ones)
 
 pnpm db:migrate     # create tables in the local D1 (.wrangler/state)
 pnpm build          # build the UI into dist/web
@@ -67,6 +78,8 @@ pnpm dev:api        # Worker + assets on http://127.0.0.1:8787
 ```
 
 Open `http://127.0.0.1:8787/login` and sign in with the dev `ADMIN_TOKEN`.
+`pnpm build` is required before `dev:api`: `wrangler.jsonc` serves the UI from
+`./dist/web` through the assets binding.
 
 Optional helpers:
 
@@ -161,6 +174,14 @@ domain, remove `routes` and the Worker gets a `*.workers.dev` hostname.
 
 Mail to an unregistered or inactive domain is dropped at ingest, not bounced.
 
+### Deploy from CI (recommended)
+
+`.github/workflows/deploy.yml` deploys on every push to `main`: it builds, applies
+the remote D1 migrations and runs `wrangler deploy`. It needs two repository
+secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `.github/workflows/ci.yml`
+runs typecheck, the docs check, tests, the build and an end-to-end smoke test
+against `wrangler dev` on every push and pull request.
+
 ## Configuration
 
 | Name | Type | Default | Purpose |
@@ -175,7 +196,12 @@ Mail to an unregistered or inactive domain is dropped at ingest, not bounced.
 | `MAIL` | R2 binding | | raw MIME, HTML part, attachments |
 | `ASSETS` | assets binding | | built UI from `dist/web` |
 
-Cron trigger `17 * * * *` purges expired mailboxes and old rate-limit rows.
+`TOKEN_PEPPER` hashes API keys and signs dashboard sessions: rotating it
+invalidates every existing API key and every logged-in session. `ADMIN_TOKEN` is
+compared in constant time and is also accepted as an `X-Admin-Token` header.
+
+The cron trigger `17 * * * *` purges up to 50 expired mailboxes per run (with
+their R2 objects) and deletes rate-limit rows older than two hours.
 
 ## Connect domains
 
@@ -377,15 +403,19 @@ link access while keeping stored messages.
 
 | Table / prefix | Contents |
 | --- | --- |
-| `mailboxes` | address, hashed API key, share slug, status, expiry |
-| `messages` | metadata, text body, extracted JSON, R2 keys |
-| `attachments` | filename, mime, size, R2 key |
+| `domains` | registered domain, label, active flag |
+| `mailboxes` | address, hashed API key + prefix, share slug, status, expiry |
+| `messages` | metadata, text body, extracted JSON, R2 keys, SPF/DKIM/DMARC |
+| `attachments` | filename, mime, size, R2 key, content id |
+| `rate_limits` | per-IP create counters and auth-failure counters |
 | `m/<mailbox>/<message>.eml` | raw MIME |
 | `m/<mailbox>/<message>.html` | original HTML part |
 | `m/<mailbox>/<message>/a/<n>` | attachments |
 
-Deleting a mailbox removes the whole `m/<mailbox>/` prefix. The cron purges mailboxes
-that were created with an explicit `ttl`.
+Message and mailbox ids are ULIDs, so `ORDER BY id` is chronological and list
+cursors are plain ids. Deleting a mailbox removes the whole `m/<mailbox>/` prefix.
+The cron purges mailboxes that were created with an explicit `ttl`; mailboxes
+without a TTL live until an operator deletes them.
 
 ## Scripts
 
@@ -397,6 +427,7 @@ that were created with an explicit `ttl`.
 | `pnpm deploy` | build then `wrangler deploy` |
 | `pnpm db:migrate` | apply migrations to the local D1 |
 | `pnpm db:migrate:remote` | apply migrations to production |
+| `pnpm db:studio` | count local messages in D1 |
 | `pnpm test` | workerd integration and unit tests |
 | `pnpm typecheck` | worker and web TypeScript |
 | `pnpm docs:check` | fail if documented routes drift from `src/index.ts` |
@@ -408,8 +439,12 @@ that were created with an explicit `ttl`.
 | --- | --- |
 | `403 creation_disabled` | public creation is off; use the admin token or dashboard |
 | `401 invalid_api_key` | key was rotated or belongs to another mailbox |
+| `403 mailbox_inactive` | mailbox is paused; resume it in the dashboard |
 | `410 mailbox_expired` | TTL passed; create a new mailbox |
+| `429 rate_limited` | per-IP create limit hit (`CREATE_LIMIT_PER_HOUR`) |
+| `429 too_many_attempts` | too many failed credential attempts; wait a minute |
 | `503 no_domains` | no active domain; add one in Domains |
+| `403 csrf_failed` | cookie mutation without `X-AgentMail-CSRF: 1` |
 | Mail never arrives | catch-all not set to `agentmail`, or domain not registered |
 | `domain_in_use` on delete | mailbox still exists; deactivate the domain instead |
 | `522` right after deploy | custom domain still propagating; retry after a minute |
@@ -423,7 +458,8 @@ npx wrangler tail agentmail
 ```
 
 `dropped: domain_not_routed` means the domain row is missing. `dropped: unknown_mailbox`
-means the address was never created. Neither bounces to the sender.
+means the address was never created. `dropped: mailbox_inactive` means it is paused and
+`dropped: mailbox_expired` means its TTL passed. None of these bounce to the sender.
 
 ## Security notes
 
@@ -455,6 +491,8 @@ assets/           banner and static images
 test/             workerd integration and unit tests
 migrations/       D1 schema
 scripts/          smoke, demo seed, route and API audits
+.github/          CI, deploy workflow, Dependabot
+AGENTS.md         instructions for coding agents working in this repo
 ```
 
 ## Contributing
@@ -462,6 +500,9 @@ scripts/          smoke, demo seed, route and API audits
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for
 setup, checks and conventions. Report security problems privately through
 [SECURITY.md](SECURITY.md), never in a public issue.
+
+Before opening a PR, run the full gate: `pnpm typecheck`, `pnpm test`,
+`pnpm docs:check`, `pnpm build`.
 
 ## License
 
