@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,7 +15,28 @@ concurrency:
 
 jobs:
   checks:
+    name: typecheck + docs + tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm docs:check
+      - run: pnpm test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -24,6 +49,42 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm typecheck
-      - run: pnpm docs:check
-      - run: pnpm test
+
+  smoke:
+    name: smoke (wrangler dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Apply local D1 migrations
+        run: pnpm db:migrate
+      - name: Start wrangler dev
+        run: |
+          nohup pnpm dev:api --port 8787 > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8787/api/v1/health > /dev/null; then
+              echo "worker healthy after ~$((i * 2))s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "worker did not become healthy" >&2
+          cat /tmp/wrangler.log >&2
+          exit 1
+
+      - name: Run smoke test
+        run: pnpm smoke http://127.0.0.1:8787 dev-admin-token
+
+      - name: Wrangler log on failure
+        if: failure()
+        run: cat /tmp/wrangler.log
