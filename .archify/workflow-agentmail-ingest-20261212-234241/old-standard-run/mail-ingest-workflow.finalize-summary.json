@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/candidate.json",
+    "sha256": "ce45955ad45b3db478b3f2aae11d00f1a244331cc12badfb3cdfb0d54dfbbeed",
+    "bytes": 6906
+  },
+  "artifact": {
+    "path": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.html",
+    "sha256": "ce7baa2d70c1e08d43cbd3ebd8a46875fba41a4a74d9b8898b969d2d1dfb0873",
+    "bytes": 954224
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.browser-check.json\".",
+      "subject": {
+        "artifact": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.html",
+        "evidencePath": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.finalize.json",
+    "summaryReceipt": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.finalize-summary.json",
+    "browserCheckReceipt": "/home/ubuntu/projects/agenmail/.archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-13T07:42:59.772Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1283,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

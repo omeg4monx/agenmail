@@ -1,0 +1,327 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "AgentMail: Inbound Mail Workflow",
+    "subtitle": "Email Routing to Worker, ingest to D1/R2, then agent or human read",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-agentmail-ingest-20261212-234241/mail-ingest-workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "sender",
+      "label": "Sender & Routing"
+    },
+    {
+      "id": "worker",
+      "label": "Worker agentmail"
+    },
+    {
+      "id": "storage",
+      "label": "Storage (D1 / R2)"
+    },
+    {
+      "id": "consumer",
+      "label": "Reader: agent or human"
+    }
+  ],
+  "phases": [
+    {
+      "id": "deliver",
+      "label": "Deliver",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "ingest",
+      "label": "Validate + parse + store",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "read",
+      "label": "Read inbox",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "drop_path",
+      "label": "Silent drop (no bounce)",
+      "lane": "worker",
+      "fromCol": 0,
+      "toCol": 1,
+      "variant": "security"
+    },
+    {
+      "id": "mime_work",
+      "label": "MIME parse + extract",
+      "lane": "worker",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "dashed"
+    },
+    {
+      "id": "cred_path",
+      "label": "Credential resolution",
+      "lane": "consumer",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "mta",
+    "routing",
+    "email_hook",
+    "lookup",
+    "parse",
+    "extract"
+  ],
+  "nodes": [
+    {
+      "id": "mta",
+      "lane": "sender",
+      "col": 0,
+      "type": "external",
+      "label": "Sender MTA",
+      "sublabel": "SMTP",
+      "width": 88
+    },
+    {
+      "id": "routing",
+      "lane": "sender",
+      "col": 1,
+      "type": "cloud",
+      "label": "Email Routing",
+      "sublabel": "catch-all",
+      "width": 88
+    },
+    {
+      "id": "email_hook",
+      "lane": "worker",
+      "col": 2,
+      "type": "backend",
+      "label": "email()",
+      "sublabel": "ingestEmail()",
+      "width": 88
+    },
+    {
+      "id": "lookup",
+      "lane": "worker",
+      "col": 3,
+      "type": "backend",
+      "label": "Lookup",
+      "sublabel": "mailbox + TTL",
+      "tag": "drop if not routed",
+      "width": 88
+    },
+    {
+      "id": "parse",
+      "lane": "worker",
+      "col": 4,
+      "type": "backend",
+      "label": "Parse MIME",
+      "sublabel": "text, html, auth",
+      "width": 88
+    },
+    {
+      "id": "extract",
+      "lane": "worker",
+      "col": 5,
+      "type": "backend",
+      "label": "Extract",
+      "sublabel": "OTP, links, intent",
+      "width": 88
+    },
+    {
+      "id": "dropped",
+      "lane": "worker",
+      "col": 1,
+      "type": "security",
+      "label": "Dropped",
+      "sublabel": "no match",
+      "tag": "never bounced",
+      "width": 88
+    },
+    {
+      "id": "store_d1",
+      "lane": "storage",
+      "col": 4,
+      "type": "database",
+      "label": "D1 agentmail",
+      "sublabel": "messages + meta",
+      "width": 88
+    },
+    {
+      "id": "store_r2",
+      "lane": "storage",
+      "col": 5,
+      "type": "database",
+      "label": "R2 bucket",
+      "sublabel": "raw, html, files",
+      "width": 88
+    },
+    {
+      "id": "cron",
+      "lane": "storage",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Cron hourly",
+      "sublabel": "purge expired",
+      "width": 88
+    },
+    {
+      "id": "longpoll",
+      "lane": "consumer",
+      "col": 3,
+      "type": "frontend",
+      "label": "Long-poll",
+      "sublabel": "?wait=25",
+      "width": 88
+    },
+    {
+      "id": "read",
+      "lane": "consumer",
+      "col": 4,
+      "type": "frontend",
+      "label": "Read message",
+      "sublabel": "parsed JSON",
+      "width": 88
+    },
+    {
+      "id": "otp",
+      "lane": "consumer",
+      "col": 5,
+      "type": "external",
+      "label": "Consumer",
+      "sublabel": "uses OTP / link",
+      "width": 88
+    },
+    {
+      "id": "auth",
+      "lane": "consumer",
+      "col": 1,
+      "type": "security",
+      "label": "Credential",
+      "sublabel": "API key or slug",
+      "width": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "mta-routing",
+      "from": "mta",
+      "to": "routing",
+      "label": "SMTP",
+      "variant": "default"
+    },
+    {
+      "id": "routing-hook",
+      "from": "routing",
+      "to": "email_hook",
+      "label": "email event",
+      "variant": "emphasis"
+    },
+    {
+      "id": "hook-lookup",
+      "from": "email_hook",
+      "to": "lookup",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lookup-drop",
+      "from": "lookup",
+      "to": "dropped",
+      "label": "no match",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "lookup-parse",
+      "from": "lookup",
+      "to": "parse",
+      "label": "accepted",
+      "variant": "default"
+    },
+    {
+      "id": "parse-extract",
+      "from": "parse",
+      "to": "extract",
+      "variant": "default"
+    },
+    {
+      "id": "extract-d1",
+      "from": "extract",
+      "to": "store_d1",
+      "label": "batch insert",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "cron-d1",
+      "from": "cron",
+      "to": "store_d1",
+      "label": "purge",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "auth-longpoll",
+      "from": "auth",
+      "to": "longpoll",
+      "variant": "security",
+      "bias": 0.2
+    },
+    {
+      "id": "d1-longpoll",
+      "from": "store_d1",
+      "to": "longpoll",
+      "label": "poll up to 25s",
+      "variant": "emphasis",
+      "role": "return",
+      "bias": 0.15,
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "id": "longpoll-read",
+      "from": "longpoll",
+      "to": "read",
+      "label": "list item",
+      "variant": "default"
+    },
+    {
+      "id": "read-otp",
+      "from": "read",
+      "to": "otp",
+      "label": "otp + link",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ingest rules",
+      "items": [
+        "Mail is stored only when the domain is active and the mailbox is active and unexpired",
+        "Anything else is dropped silently; the sender is never bounced",
+        "Metadata goes to D1, raw MIME, HTML and attachments to R2",
+        "Mailboxes are created by the operator: admin token or dashboard session"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Read paths",
+      "items": [
+        "Agent: X-API-Key am_live_... and a long-poll list",
+        "Human: /m/<slug> share link or the dashboard session",
+        "extracted.otp, intent, primaryLink and unsubscribe are ready to consume",
+        "GET /messages/:id/raw and attachment blobs stream from R2"
+      ]
+    }
+  ]
+}
