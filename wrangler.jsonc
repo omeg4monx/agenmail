@@ -17,14 +17,14 @@
   },
 
   // Serve the dashboard, API and access links on a hostname that resolves normally.
-  "routes": [{ "pattern": "app.agenmail.my.id", "custom_domain": true }],
+  "routes": [{ "pattern": "mail.omeg4mon.my.id", "custom_domain": true }],
 
   // Replace database_id after: wrangler d1 create agentmail
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "agentmail",
-      "database_id": "2980106f-3c91-4061-92df-23b56a5b58b1",
+      "database_id": "2ba6c2ee-ac08-4c69-a182-b542c5403dcb",
       "migrations_dir": "migrations"
     }
   ],
@@ -38,7 +38,7 @@
   "vars": {
     // Absolute origin used in accessUrl. Empty = derive from request.
     // Set to https://app.example.com when using a Worker custom domain.
-    "PUBLIC_BASE_URL": "https://app.agenmail.my.id",
+    "PUBLIC_BASE_URL": "https://mail.omeg4mon.my.id",
     // Private deployment: mailboxes are created from the dashboard or with the admin token.
     "PUBLIC_CREATE_ENABLED": "false"
   }
